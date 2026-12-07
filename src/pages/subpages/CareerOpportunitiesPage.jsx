@@ -11,7 +11,14 @@ import {
   validateRequired,
   validateResumeFile
 } from '../../utils/validation';
-import { submitFormEmail } from '../../utils/sendEmail';
+import { submitFormEmail } from '../../utils/sendEmail';
+import careerHeroImg from '../../assets/career_hero.jpg';
+import careerStartupSpiritImg from '../../assets/career_startup_spirit.jpg';
+import careerContinuousLearningImg from '../../assets/career_continuous_learning.jpg';
+import careerDiverseTeamImg from '../../assets/career_diverse_team.jpg';
+import careerFlexibleCultureImg from '../../assets/career_flexible_culture.jpg';
+import careerGrowthPathwaysImg from '../../assets/career_growth_pathways.jpg';
+import careerMissionDrivenImg from '../../assets/career_mission_driven.jpg';
 
 export function CareerOpportunitiesPage() {
   const [showSimulator, setShowSimulator] = useState(false);
@@ -256,7 +263,7 @@ export function CareerOpportunitiesPage() {
                 {/* Rounded Image */}
                 <div className="w-full aspect-[4/3] bg-slate-100 relative rounded-2xl sm:rounded-3xl lg:rounded-[2rem] overflow-hidden shadow-2xl shadow-slate-200/50 border border-slate-100">
                   <img 
-                    src="https://dreamwarez.in/wp-content/uploads/2025/05/mindset.jpg" 
+                    src={careerHeroImg} 
                     alt="Career Opportunities" 
                     className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
                   />
@@ -330,7 +337,7 @@ export function CareerOpportunitiesPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
               <div className="bg-white border border-slate-200 rounded-xl sm:rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-300 reveal reveal-fade-up">
-                <img src="https://dreamwarez.in/wp-content/uploads/2025/05/mindset-1024x592.jpg" alt="Startup Spirit, Enterprise Mindset" className="w-full h-44 sm:h-48 object-cover" />
+                <img src={careerStartupSpiritImg} alt="Startup Spirit, Enterprise Mindset" className="w-full h-44 sm:h-48 object-cover" />
                 <div className="p-5 sm:p-6">
                   <h4 className="font-heading font-bold text-slate-900 text-base">Startup Spirit, Enterprise Mindset</h4>
                   <p className="text-slate-600 text-xs sm:text-sm mt-2 leading-relaxed">
@@ -340,7 +347,7 @@ export function CareerOpportunitiesPage() {
               </div>
 
               <div className="bg-white border border-slate-200 rounded-xl sm:rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-300 reveal reveal-fade-up" style={{ animationDelay: '100ms' }}>
-                <img src="https://dreamwarez.in/wp-content/uploads/2025/05/Continuous-Learning-For-The-New-World-Of-Work.jpg" alt="Continuous Learning" className="w-full h-44 sm:h-48 object-cover" />
+                <img src={careerContinuousLearningImg} alt="Continuous Learning" className="w-full h-44 sm:h-48 object-cover" />
                 <div className="p-5 sm:p-6">
                   <h4 className="font-heading font-bold text-slate-900 text-base">Continuous Learning</h4>
                   <p className="text-slate-600 text-xs sm:text-sm mt-2 leading-relaxed">
@@ -350,7 +357,7 @@ export function CareerOpportunitiesPage() {
               </div>
 
               <div className="bg-white border border-slate-200 rounded-xl sm:rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-300 reveal reveal-fade-up" style={{ animationDelay: '200ms' }}>
-                <img src="https://dreamwarez.in/wp-content/uploads/2025/05/Diverse-Team1.jpg" alt="Diverse Team" className="w-full h-44 sm:h-48 object-cover" />
+                <img src={careerDiverseTeamImg} alt="Diverse Team" className="w-full h-44 sm:h-48 object-cover" />
                 <div className="p-5 sm:p-6">
                   <h4 className="font-heading font-bold text-slate-900 text-base">Diverse Team</h4>
                   <p className="text-slate-600 text-xs sm:text-sm mt-2 leading-relaxed">
@@ -360,7 +367,7 @@ export function CareerOpportunitiesPage() {
               </div>
 
               <div className="bg-white border border-slate-200 rounded-xl sm:rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-300 reveal reveal-fade-up">
-                <img src="https://dreamwarez.in/wp-content/uploads/2025/05/Flexible-Culture3.jpeg" alt="Flexible Culture" className="w-full h-44 sm:h-48 object-cover" />
+                <img src={careerFlexibleCultureImg} alt="Flexible Culture" className="w-full h-44 sm:h-48 object-cover" />
                 <div className="p-5 sm:p-6">
                   <h4 className="font-heading font-bold text-slate-900 text-base">Flexible Culture</h4>
                   <p className="text-slate-600 text-xs sm:text-sm mt-2 leading-relaxed">
@@ -370,7 +377,7 @@ export function CareerOpportunitiesPage() {
               </div>
 
               <div className="bg-white border border-slate-200 rounded-xl sm:rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-300 reveal reveal-fade-up" style={{ animationDelay: '100ms' }}>
-                <img src="https://dreamwarez.in/wp-content/uploads/2025/05/Growth-Pathways1.jpg" alt="Growth Pathways" className="w-full h-44 sm:h-48 object-cover" />
+                <img src={careerGrowthPathwaysImg} alt="Growth Pathways" className="w-full h-44 sm:h-48 object-cover" />
                 <div className="p-5 sm:p-6">
                   <h4 className="font-heading font-bold text-slate-900 text-base">Growth Pathways</h4>
                   <p className="text-slate-600 text-xs sm:text-sm mt-2 leading-relaxed">
@@ -380,7 +387,7 @@ export function CareerOpportunitiesPage() {
               </div>
 
               <div className="bg-white border border-slate-200 rounded-xl sm:rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-300 reveal reveal-fade-up" style={{ animationDelay: '200ms' }}>
-                <img src="https://dreamwarez.in/wp-content/uploads/2025/05/Mission-Driven-1024x682.jpg" alt="Mission-Driven" className="w-full h-44 sm:h-48 object-cover" />
+                <img src={careerMissionDrivenImg} alt="Mission-Driven" className="w-full h-44 sm:h-48 object-cover" />
                 <div className="p-5 sm:p-6">
                   <h4 className="font-heading font-bold text-slate-900 text-base">Mission-Driven</h4>
                   <p className="text-slate-600 text-xs sm:text-sm mt-2 leading-relaxed">
