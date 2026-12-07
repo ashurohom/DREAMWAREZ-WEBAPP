@@ -100,77 +100,143 @@ $submittedAt = date('l, d F Y, h:i A') . ' IST';
 
 $isCareer = (stripos($formType, 'career') !== false) || (stripos($formType, 'job') !== false) || !empty($fileName);
 
+$positionRaw = trim($serviceArea ?: $designation ?: '');
+$cleanMessage = trim($message ?: '');
+if ($isCareer && $cleanMessage !== '') {
+    if (!empty($fileName) || preg_match('/\bCV attachment:/i', $cleanMessage)) {
+        $cleanMessage = trim(preg_replace('/(?:\.\s*|\s+)CV attachment:\s*.*$/is', '', $cleanMessage));
+    }
+    if (preg_match('/^Position applied:\s*/i', $cleanMessage)) {
+        $cleanMessage = trim(preg_replace('/^Position applied:\s*/i', '', $cleanMessage));
+    }
+}
+
+$hasDistinctPositionAndNote = $isCareer && $positionRaw !== '' && $cleanMessage !== '' && $cleanMessage !== $positionRaw;
+$careerNoteText = $cleanMessage !== '' ? $cleanMessage : $positionRaw;
+
+$subjectPosition = 'Career Opportunity';
+if ($isCareer && $positionRaw !== '') {
+    $lines = preg_split('/\r\n|\r|\n/', $positionRaw);
+    $firstLine = trim($lines[0] ?? '');
+    if ($firstLine !== '') {
+        if (function_exists('mb_strlen') && function_exists('mb_substr')) {
+            $subjectPosition = mb_strlen($firstLine, 'UTF-8') > 60
+                ? rtrim(mb_substr($firstLine, 0, 57, 'UTF-8')) . '...'
+                : $firstLine;
+        } else {
+            $subjectPosition = strlen($firstLine) > 60
+                ? rtrim(substr($firstLine, 0, 57)) . '...'
+                : $firstLine;
+        }
+    }
+}
+
 $subject = $isCareer
-    ? "[Job Application] " . ($name ?: 'Candidate') . " - " . ($serviceArea ?: $designation ?: 'Career Opportunity')
+    ? "[Job Application] " . ($name ?: 'Candidate') . " - " . $subjectPosition
     : "[New Website Inquiry] " . ($name ?: 'Prospective Client') . " - " . ($serviceArea ?: 'General Inquiry');
 
 $headerBadge = $isCareer ? 'Dreamwarez Career Application' : 'Dreamwarez Website Lead';
 $headerTitle = $isCareer ? 'New Job Application' : 'New Client Inquiry';
+$safeFormType = htmlspecialchars($formType, ENT_QUOTES, 'UTF-8');
 $headerSubtitle = $isCareer
-    ? "A candidate has submitted a job application via the website {$formType}."
-    : "A visitor has submitted a new inquiry via the website {$formType}.";
+    ? "A candidate has submitted a job application via the website {$safeFormType}."
+    : "A visitor has submitted a new inquiry via the website {$safeFormType}.";
+
+$labelStyle = "font-weight:600;color:#64748b;width:35%;background-color:#f8fafc;padding:12px 16px;border-bottom:1px solid #f1f5f9;vertical-align:top;word-wrap:break-word;overflow-wrap:break-word;";
+$valueStyle = "font-weight:500;color:#0f172a;width:65%;padding:12px 16px;border-bottom:1px solid #f1f5f9;vertical-align:top;word-wrap:break-word;overflow-wrap:anywhere;word-break:break-word;";
+$lastLabelStyle = "font-weight:600;color:#64748b;width:35%;background-color:#f8fafc;padding:12px 16px;vertical-align:top;word-wrap:break-word;overflow-wrap:break-word;";
+$lastValueStyle = "font-weight:500;color:#0f172a;width:65%;padding:12px 16px;vertical-align:top;word-wrap:break-word;overflow-wrap:anywhere;word-break:break-word;";
+$linkStyle = "color:#0284c7;text-decoration:none;font-weight:600;word-break:break-all;overflow-wrap:anywhere;";
+$pillStyle = "display:inline-block;max-width:100%;background:#e0f2fe;color:#0369a1;padding:4px 10px;border-radius:6px;font-weight:600;font-size:13px;line-height:1.4;word-wrap:break-word;overflow-wrap:break-word;box-sizing:border-box;";
 
 if ($isCareer) {
+    $positionRow = $hasDistinctPositionAndNote
+        ? "<tr><td class=\"label\" style=\"{$labelStyle}\">Position Applied For</td><td class=\"value\" style=\"{$valueStyle}\"><span style=\"{$pillStyle}\">" . htmlspecialchars($positionRaw, ENT_QUOTES, 'UTF-8') . "</span></td></tr>"
+        : "";
     $detailsRows = "
-        <tr><td style=\"font-weight:600;color:#64748b;width:35%;background-color:#f8fafc;padding:12px 16px;border-bottom:1px solid #f1f5f9;\">Candidate Name</td><td style=\"font-weight:500;color:#0f172a;padding:12px 16px;border-bottom:1px solid #f1f5f9;\"><strong>" . htmlspecialchars($name) . "</strong></td></tr>
-        <tr><td style=\"font-weight:600;color:#64748b;background-color:#f8fafc;padding:12px 16px;border-bottom:1px solid #f1f5f9;\">Email Address</td><td style=\"padding:12px 16px;border-bottom:1px solid #f1f5f9;\"><a href=\"mailto:" . htmlspecialchars($email) . "\" style=\"color:#0284c7;text-decoration:none;font-weight:600;\">" . htmlspecialchars($email) . "</a></td></tr>
-        <tr><td style=\"font-weight:600;color:#64748b;background-color:#f8fafc;padding:12px 16px;border-bottom:1px solid #f1f5f9;\">Phone Number</td><td style=\"padding:12px 16px;border-bottom:1px solid #f1f5f9;\"><a href=\"tel:" . htmlspecialchars($phone) . "\" style=\"color:#0284c7;text-decoration:none;font-weight:600;\">" . htmlspecialchars($phone) . "</a></td></tr>
-        <tr><td style=\"font-weight:600;color:#64748b;background-color:#f8fafc;padding:12px 16px;border-bottom:1px solid #f1f5f9;\">Position Applied For</td><td style=\"padding:12px 16px;border-bottom:1px solid #f1f5f9;\"><span style=\"background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:6px;font-weight:600;font-size:13px;\">" . htmlspecialchars($serviceArea ?: $designation ?: 'Career Opportunity') . "</span></td></tr>
-        <tr><td style=\"font-weight:600;color:#64748b;background-color:#f8fafc;padding:12px 16px;border-bottom:1px solid #f1f5f9;\">Resume / CV File</td><td style=\"padding:12px 16px;border-bottom:1px solid #f1f5f9;\"><strong>" . htmlspecialchars($fileName ?: 'Attached') . "</strong></td></tr>
-        <tr><td style=\"font-weight:600;color:#64748b;background-color:#f8fafc;padding:12px 16px;\">Submission Date</td><td style=\"padding:12px 16px;\">" . htmlspecialchars($submittedAt) . "</td></tr>
+        <tr><td class=\"label\" style=\"{$labelStyle}\">Candidate Name</td><td class=\"value\" style=\"{$valueStyle}\"><strong>" . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . "</strong></td></tr>
+        <tr><td class=\"label\" style=\"{$labelStyle}\">Email Address</td><td class=\"value\" style=\"{$valueStyle}\"><a href=\"mailto:" . htmlspecialchars($email, ENT_QUOTES, 'UTF-8') . "\" style=\"{$linkStyle}\">" . htmlspecialchars($email, ENT_QUOTES, 'UTF-8') . "</a></td></tr>
+        <tr><td class=\"label\" style=\"{$labelStyle}\">Phone Number</td><td class=\"value\" style=\"{$valueStyle}\"><a href=\"tel:" . htmlspecialchars($phone, ENT_QUOTES, 'UTF-8') . "\" style=\"{$linkStyle}\">" . htmlspecialchars($phone, ENT_QUOTES, 'UTF-8') . "</a></td></tr>
+        {$positionRow}
+        <tr><td class=\"label\" style=\"{$labelStyle}\">Resume / CV File</td><td class=\"value\" style=\"{$valueStyle}\"><strong>" . htmlspecialchars($fileName ?: 'Attached', ENT_QUOTES, 'UTF-8') . "</strong></td></tr>
+        <tr><td class=\"label\" style=\"{$lastLabelStyle}\">Submission Date</td><td class=\"value\" style=\"{$lastValueStyle}\">" . htmlspecialchars($submittedAt, ENT_QUOTES, 'UTF-8') . "</td></tr>
     ";
     $messageBoxTitle = 'Candidate Cover / Position Note:';
     $defaultMessage = 'No additional note provided.';
+    $finalMessage = $careerNoteText !== '' ? $careerNoteText : $defaultMessage;
 } else {
     $detailsRows = "
-        <tr><td style=\"font-weight:600;color:#64748b;width:35%;background-color:#f8fafc;padding:12px 16px;border-bottom:1px solid #f1f5f9;\">Full Name</td><td style=\"font-weight:500;color:#0f172a;padding:12px 16px;border-bottom:1px solid #f1f5f9;\"><strong>" . htmlspecialchars($name) . "</strong></td></tr>
-        <tr><td style=\"font-weight:600;color:#64748b;background-color:#f8fafc;padding:12px 16px;border-bottom:1px solid #f1f5f9;\">Email Address</td><td style=\"padding:12px 16px;border-bottom:1px solid #f1f5f9;\"><a href=\"mailto:" . htmlspecialchars($email) . "\" style=\"color:#0284c7;text-decoration:none;font-weight:600;\">" . htmlspecialchars($email) . "</a></td></tr>
-        <tr><td style=\"font-weight:600;color:#64748b;background-color:#f8fafc;padding:12px 16px;border-bottom:1px solid #f1f5f9;\">Phone Number</td><td style=\"padding:12px 16px;border-bottom:1px solid #f1f5f9;\"><a href=\"tel:" . htmlspecialchars($phone) . "\" style=\"color:#0284c7;text-decoration:none;font-weight:600;\">" . htmlspecialchars($phone) . "</a></td></tr>
-        <tr><td style=\"font-weight:600;color:#64748b;background-color:#f8fafc;padding:12px 16px;border-bottom:1px solid #f1f5f9;\">Company Name</td><td style=\"padding:12px 16px;border-bottom:1px solid #f1f5f9;\">" . htmlspecialchars($company ?: 'N/A') . "</td></tr>
-        <tr><td style=\"font-weight:600;color:#64748b;background-color:#f8fafc;padding:12px 16px;border-bottom:1px solid #f1f5f9;\">Service Area</td><td style=\"padding:12px 16px;border-bottom:1px solid #f1f5f9;\"><span style=\"background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:6px;font-weight:600;font-size:13px;\">" . htmlspecialchars($serviceArea ?: 'General') . "</span></td></tr>
-        <tr><td style=\"font-weight:600;color:#64748b;background-color:#f8fafc;padding:12px 16px;border-bottom:1px solid #f1f5f9;\">Designation / Role</td><td style=\"padding:12px 16px;border-bottom:1px solid #f1f5f9;\">" . htmlspecialchars($designation ?: 'N/A') . "</td></tr>
-        <tr><td style=\"font-weight:600;color:#64748b;background-color:#f8fafc;padding:12px 16px;\">Submission Date</td><td style=\"padding:12px 16px;\">" . htmlspecialchars($submittedAt) . "</td></tr>
+        <tr><td class=\"label\" style=\"{$labelStyle}\">Full Name</td><td class=\"value\" style=\"{$valueStyle}\"><strong>" . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . "</strong></td></tr>
+        <tr><td class=\"label\" style=\"{$labelStyle}\">Email Address</td><td class=\"value\" style=\"{$valueStyle}\"><a href=\"mailto:" . htmlspecialchars($email, ENT_QUOTES, 'UTF-8') . "\" style=\"{$linkStyle}\">" . htmlspecialchars($email, ENT_QUOTES, 'UTF-8') . "</a></td></tr>
+        <tr><td class=\"label\" style=\"{$labelStyle}\">Phone Number</td><td class=\"value\" style=\"{$valueStyle}\"><a href=\"tel:" . htmlspecialchars($phone, ENT_QUOTES, 'UTF-8') . "\" style=\"{$linkStyle}\">" . htmlspecialchars($phone, ENT_QUOTES, 'UTF-8') . "</a></td></tr>
+        <tr><td class=\"label\" style=\"{$labelStyle}\">Company Name</td><td class=\"value\" style=\"{$valueStyle}\">" . htmlspecialchars($company ?: 'N/A', ENT_QUOTES, 'UTF-8') . "</td></tr>
+        <tr><td class=\"label\" style=\"{$labelStyle}\">Service Area</td><td class=\"value\" style=\"{$valueStyle}\"><span style=\"{$pillStyle}\">" . htmlspecialchars($serviceArea ?: 'General', ENT_QUOTES, 'UTF-8') . "</span></td></tr>
+        <tr><td class=\"label\" style=\"{$labelStyle}\">Designation / Role</td><td class=\"value\" style=\"{$valueStyle}\">" . htmlspecialchars($designation ?: 'N/A', ENT_QUOTES, 'UTF-8') . "</td></tr>
+        <tr><td class=\"label\" style=\"{$lastLabelStyle}\">Submission Date</td><td class=\"value\" style=\"{$lastValueStyle}\">" . htmlspecialchars($submittedAt, ENT_QUOTES, 'UTF-8') . "</td></tr>
     ";
     $messageBoxTitle = 'Project Requirements & Scope:';
     $defaultMessage = 'No additional message provided.';
+    $finalMessage = $message ?: $defaultMessage;
 }
 
-$safeMessage = nl2br(htmlspecialchars($message ?: $defaultMessage));
+$safeMessage = htmlspecialchars($finalMessage, ENT_QUOTES, 'UTF-8');
+$safeSubject = htmlspecialchars($subject, ENT_QUOTES, 'UTF-8');
+$safeEmail = htmlspecialchars($email, ENT_QUOTES, 'UTF-8');
+$safeName = htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
 
 $htmlBody = <<<HTML
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>{$subject}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{$safeSubject}</title>
+  <style>
+    @media only screen and (max-width: 600px) {
+      body { padding: 8px !important; }
+      .email-container { width: 100% !important; border-radius: 12px !important; }
+      .email-header { padding: 22px 16px !important; }
+      .email-title { font-size: 20px !important; }
+      .email-content { padding: 18px 16px !important; }
+      .details-table { margin-bottom: 18px !important; }
+      .details-table, .details-table tbody, .details-table tr { display: block !important; width: 100% !important; }
+      .details-table td { display: block !important; width: 100% !important; box-sizing: border-box !important; }
+      .details-table td.label { padding: 10px 14px 2px 14px !important; border-bottom: none !important; font-size: 11px !important; text-transform: uppercase !important; letter-spacing: 0.04em !important; }
+      .details-table td.value { padding: 2px 14px 12px 14px !important; font-size: 14px !important; }
+      .message-box { padding: 14px 16px !important; }
+      .message-text { font-size: 14px !important; line-height: 1.6 !important; }
+      .email-footer { padding: 16px !important; }
+    }
+  </style>
 </head>
-<body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background-color:#f8fafc;margin:0;padding:24px;color:#1e293b;">
-  <div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e2e8f0;box-shadow:0 4px 16px rgba(15,23,42,0.05);">
-    <div style="background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);color:#ffffff;padding:32px 28px;text-align:left;">
+<body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background-color:#f8fafc;margin:0;padding:16px;color:#1e293b;-webkit-text-size-adjust:100%;">
+  <div class="email-container" style="width:100%;max-width:600px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e2e8f0;box-shadow:0 4px 16px rgba(15,23,42,0.05);box-sizing:border-box;">
+    <div class="email-header" style="background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);color:#ffffff;padding:32px 28px;text-align:left;">
       <div style="display:inline-block;background:rgba(14,165,233,0.2);color:#38bdf8;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;padding:4px 10px;border-radius:9999px;margin-bottom:12px;">{$headerBadge}</div>
-      <h1 style="margin:0 0 8px 0;font-size:22px;font-weight:800;color:#ffffff;">{$headerTitle}</h1>
-      <p style="margin:0;font-size:13px;color:#94a3b8;">{$headerSubtitle}</p>
+      <h1 class="email-title" style="margin:0 0 8px 0;font-size:22px;font-weight:800;color:#ffffff;">{$headerTitle}</h1>
+      <p style="margin:0;font-size:13px;color:#94a3b8;line-height:1.5;">{$headerSubtitle}</p>
     </div>
-    <div style="padding:28px;">
-      <table style="width:100%;border-collapse:separate;border-spacing:0;margin-bottom:24px;border:1px solid #f1f5f9;border-radius:12px;overflow:hidden;font-size:14px;">
+    <div class="email-content" style="padding:28px;">
+      <table class="details-table" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;margin-bottom:24px;border:1px solid #f1f5f9;border-radius:12px;overflow:hidden;font-size:14px;">
         {$detailsRows}
       </table>
-      <div style="background-color:#f8fafc;border-left:4px solid #0ea5e9;border-radius:0 12px 12px 0;padding:16px 20px;margin-top:8px;">
-        <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#0369a1;margin:0 0 6px 0;">{$messageBoxTitle}</p>
-        <p style="font-size:14px;line-height:1.6;color:#334155;margin:0;white-space:pre-wrap;">{$safeMessage}</p>
+      <div class="message-box" style="background-color:#f8fafc;border-left:4px solid #0ea5e9;border-radius:0 12px 12px 0;padding:16px 20px;margin-top:8px;box-sizing:border-box;">
+        <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#0369a1;margin:0 0 8px 0;">{$messageBoxTitle}</p>
+        <p class="message-text" style="font-size:14px;line-height:1.6;color:#334155;margin:0;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:break-word;">{$safeMessage}</p>
       </div>
     </div>
-    <div style="padding:20px 28px;background-color:#f8fafc;border-top:1px solid #f1f5f9;text-align:center;font-size:12px;color:#94a3b8;">
-      <p style="margin:0 0 4px 0;">This email was sent automatically from <strong>Dreamwarez Website {$formType}</strong>.</p>
-      <p style="margin:0;">Hit "Reply" to respond directly to <a href="mailto:{$email}" style="color:#0284c7;text-decoration:none;">{$name}</a>.</p>
+    <div class="email-footer" style="padding:20px 28px;background-color:#f8fafc;border-top:1px solid #f1f5f9;text-align:center;font-size:12px;color:#94a3b8;line-height:1.5;">
+      <p style="margin:0 0 4px 0;">This email was sent automatically from <strong>Dreamwarez Website {$safeFormType}</strong>.</p>
+      <p style="margin:0;">Hit "Reply" to respond directly to <a href="mailto:{$safeEmail}" style="color:#0284c7;text-decoration:none;">{$safeName}</a>.</p>
     </div>
   </div>
 </body>
 </html>
 HTML;
 
+$textPositionLine = $hasDistinctPositionAndNote ? "\nPosition: {$positionRaw}" : '';
 $textBody = $isCareer
-    ? "NEW JOB APPLICATION - DREAMWAREZ\nCandidate: {$name}\nEmail: {$email}\nPhone: {$phone}\nPosition: " . ($serviceArea ?: $designation) . "\nCV: {$fileName}\nDate: {$submittedAt}\n\nNote:\n" . ($message ?: 'N/A')
+    ? "NEW JOB APPLICATION - DREAMWAREZ\nCandidate: {$name}\nEmail: {$email}\nPhone: {$phone}{$textPositionLine}\nCV: {$fileName}\nDate: {$submittedAt}\n\nNote:\n" . ($careerNoteText ?: 'N/A')
     : "NEW WEBSITE INQUIRY - DREAMWAREZ\nName: {$name}\nEmail: {$email}\nPhone: {$phone}\nCompany: {$company}\nService: {$serviceArea}\nRole: {$designation}\nDate: {$submittedAt}\n\nRequirements:\n" . ($message ?: 'N/A');
 
 // 5. Function to send email via SMTP Socket (SSL port 465)
