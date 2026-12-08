@@ -217,6 +217,29 @@ git push -u origin main
 
 ---
 
+## BigRock – Website Update Steps
+
+1. Make the required changes in the React project.
+2. Run `npm run build` to generate the `dist/` folder.
+3. ZIP the **contents of the dist folder**.
+4. Log in to BigRock cPanel → File Manager → `public_html/`.
+5. Take a backup of the existing website files.
+6. Upload the ZIP file into `public_html/`.
+7. Extract the ZIP directly into `public_html/` and overwrite existing files.
+8. Verify the updated website at https://dreamwarez.in/.
+9. Test all pages, images, navigation and contact forms.
+10. Check `robots.txt` and `sitemap.xml`.
+
+**Important:**
+- Never skip the production backup.
+- Do not delete existing PHP, API or hosting-related files without verification.
+- Hard refresh using `Ctrl + Shift + R` after deployment.
+
+**Hosting:** BigRock cPanel  
+**Production URL:** https://dreamwarez.in/
+
+---
+
 ## 👨‍💻 Author & Developer Credits
 
 This website is designed, built, and maintained by:
